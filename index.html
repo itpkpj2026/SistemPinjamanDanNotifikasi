@@ -1601,10 +1601,33 @@ button:not(:disabled):active,.btn:not(:disabled):active,.asset-icon-btn:not(:dis
       <div class="settings-accordion-body">
         <div class="card panel pkpj-approval-email-card-v102510">
           <strong>Notifikasi kepada it.pkpj@gmail.com</strong>
-          <p>Apabila aktif, semakan berjadual menghantar ringkasan jika ada permohonan baru menunggu, dan peringatan harian sekitar 8 pagi selagi masih ada baki tertangguh.</p>
+          <p>Apabila aktif, sistem menghantar satu ringkasan harian sekitar 8 pagi jika masih ada permohonan yang menunggu kelulusan.</p>
           <label class="pkpj-email-setting-toggle-v102510"><input type="checkbox" id="pkpjApprovalEmailEnabledV102510"><span><b>Aktifkan email automatik</b><small>Boleh dimatikan bila-bila masa. Tiada email jika semua permohonan selesai.</small></span></label>
           <div class="pkpj-email-actions-v102510"><button class="btn btn-primary" type="button" id="pkpjApprovalEmailSaveV102510">Simpan Tetapan Email</button><button class="btn" type="button" id="pkpjApprovalEmailSendV102510">Hantar Ringkasan Sekarang</button></div>
           <p class="pkpj-email-result-v102510" id="pkpjApprovalEmailStatusV102510" role="status"></p>
+        </div>
+      </div>
+    </details>
+
+    <details class="settings-accordion super-admin-only" id="pkpjTestCleanupSettingsV102514">
+      <summary><span class="settings-acc-icon">&#128465;</span><span><b>Pengurusan Rekod Ujian</b><small>Padam rekod ujian terpilih sahaja — khusus Super Admin.</small></span><i>＋</i></summary>
+      <div class="settings-accordion-body">
+        <div class="card panel pkpj-cleanup-card-v102514">
+          <div class="pkpj-cleanup-warning-v102514"><strong>PERHATIAN — TINDAKAN KEKAL</strong><span>Hanya pilih rekod yang benar-benar ujian. Pinjaman aktif atau belum selesai tidak boleh dipadam. Rekod audit dan nombor ID kekal.</span></div>
+          <div class="pkpj-cleanup-toolbar-v102514">
+            <input type="search" class="field" id="pkpjCleanupSearchV102514" placeholder="Cari ID, nama pemohon atau tujuan..." autocomplete="off">
+            <select class="field" id="pkpjCleanupStatusV102514" aria-label="Tapis status"><option value="">Semua status selesai</option><option value="DITOLAK">Ditolak</option><option value="DIBATALKAN">Dibatalkan</option><option value="DIPULANGKAN">Dipulangkan</option></select>
+            <button class="btn btn-primary" type="button" id="pkpjCleanupLoadV102514">Cari / Muat Rekod</button>
+          </div>
+          <div id="pkpjCleanupInfoV102514" class="pkpj-cleanup-info-v102514" role="status">Tiada rekod dimuatkan. Tekan <b>Cari / Muat Rekod</b> untuk semakan.</div>
+          <div class="table-wrap pkpj-cleanup-table-v102514"><table><thead><tr><th>PILIH</th><th>ID PINJAMAN</th><th>PEMOHON</th><th>TARIKH</th><th>TUJUAN</th><th>STATUS</th></tr></thead><tbody id="pkpjCleanupRowsV102514"><tr><td colspan="6" class="empty">Senarai akan dipaparkan apabila diminta.</td></tr></tbody></table></div>
+          <div class="pkpj-cleanup-pagination-v102514"><span id="pkpjCleanupPageV102514"></span><div><button class="btn btn-sm" type="button" id="pkpjCleanupPrevV102514" disabled>← Sebelumnya</button><button class="btn btn-sm" type="button" id="pkpjCleanupNextV102514" disabled>Seterusnya →</button></div></div>
+          <div class="pkpj-cleanup-confirm-v102514">
+            <div><label>PIN khas Super Admin</label><input class="field" type="password" autocomplete="new-password" id="pkpjCleanupPinV102514" placeholder="PIN pengesahan pemadaman"></div>
+            <div><label>Taip PADAM untuk pengesahan</label><input class="field" type="text" autocomplete="off" id="pkpjCleanupPhraseV102514" placeholder="PADAM"></div>
+          </div>
+          <div class="pkpj-cleanup-actions-v102514"><span id="pkpjCleanupSelectedV102514">0 rekod dipilih</span><button class="btn" type="button" id="pkpjCleanupCsvV102514" disabled>Eksport Senarai Dipilih (CSV)</button><button class="btn btn-danger" type="button" id="pkpjCleanupDeleteV102514" disabled>Padam Rekod Terpilih</button></div>
+          <p class="pkpj-cleanup-hint-v102514">PIN disimpan secara hash di Apps Script, bukan dalam HTML. Rekod <b>PERMOHONAN_BARU, MENUNGGU_KELULUSAN, DIPINJAM atau LEWAT</b> tidak disenaraikan untuk dipadam. Fungsi ini hanya memuat data apabila diminta.</p>
         </div>
       </div>
     </details>
@@ -8597,5 +8620,102 @@ window.PKPJ_ADMIN_SILENT_BACKGROUND_V10256={version:'10.25.6',background_status_
  window.PKPJ_APPROVAL_TAB_ATTENTION_V102513={version:VERSION,test:()=>runTest(),refresh:reconcile,diagnostic,new_server_polling:false,new_api:false};
 })();
 </script>
+
+
+<!-- ============================================================
+  PKPJ V10.25.14 - SUPER ADMIN SETTINGS TEST CLEANUP
+  - No timers, no polling, on-demand light GET only.
+  - All destructive POSTs checked by Apps Script role + extra PIN.
+  - Existing reports / loan delete controls moved to Settings.
+============================================================ -->
+<style id="pkpj-v102514-test-cleanup-style">
+/* Previous deletion shortcuts are retired: management is centralized in Settings. */
+#monthlyDeleteTestV10258,.monthly-select-v10258,.completed-trash-v1018,
+#view-loans .action-row [onclick^="purgeLoanAdmin("]{display:none!important}
+.pkpj-cleanup-card-v102514{max-width:100%;padding:18px}
+.pkpj-cleanup-warning-v102514{background:#fff7f7;border:1px solid #efc5ce;border-radius:13px;padding:13px 15px;margin-bottom:13px;color:#914155;display:grid;gap:5px;font-size:11px;line-height:1.45}
+.pkpj-cleanup-warning-v102514 strong{font-size:12px;color:#a92d48}
+.pkpj-cleanup-toolbar-v102514{display:grid;grid-template-columns:minmax(220px,1fr) 195px auto;gap:9px;align-items:center}
+.pkpj-cleanup-info-v102514{margin:12px 0;color:#597289;font-size:11px;min-height:17px}
+.pkpj-cleanup-table-v102514{max-height:450px;border:1px solid #e2e9f0;border-radius:12px;overflow:auto}
+.pkpj-cleanup-table-v102514 table{min-width:830px}
+.pkpj-cleanup-table-v102514 td{font-size:11px;line-height:1.35}
+.pkpj-cleanup-table-v102514 tr:has(input:checked){background:#fff8f0}
+.pkpj-cleanup-table-v102514 input[type=checkbox]{width:17px;height:17px;accent-color:#da4f6c;cursor:pointer}
+.pkpj-cleanup-testhint-v102514{font-size:9px;font-weight:800;color:#bd7424}
+.pkpj-cleanup-pagination-v102514{margin:11px 0;display:flex;gap:10px;align-items:center;justify-content:space-between;font-size:10px;color:#75899a}
+.pkpj-cleanup-pagination-v102514>div{display:flex;gap:6px}
+.pkpj-cleanup-confirm-v102514{margin-top:14px;padding:13px;background:#f7fafc;border:1px solid #dfebf2;border-radius:12px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.pkpj-cleanup-confirm-v102514 label{display:block;font-size:10px;font-weight:850;color:#526d83;margin-bottom:6px}
+.pkpj-cleanup-actions-v102514{display:flex;gap:9px;flex-wrap:wrap;justify-content:flex-end;align-items:center;margin-top:12px}
+.pkpj-cleanup-actions-v102514>span{margin-right:auto;color:#506b80;font-size:11px;font-weight:850}
+.pkpj-cleanup-hint-v102514{margin:13px 0 0;color:#72889a;font-size:10px;line-height:1.5}
+@media(max-width:820px){.pkpj-cleanup-toolbar-v102514{grid-template-columns:1fr 1fr}.pkpj-cleanup-toolbar-v102514>input{grid-column:1/-1}.pkpj-cleanup-toolbar-v102514>button{width:100%}}
+@media(max-width:570px){.pkpj-cleanup-toolbar-v102514,.pkpj-cleanup-confirm-v102514{grid-template-columns:1fr}.pkpj-cleanup-toolbar-v102514>input{grid-column:auto}.pkpj-cleanup-actions-v102514{display:grid;grid-template-columns:1fr 1fr}.pkpj-cleanup-actions-v102514>span{grid-column:1/-1}.pkpj-cleanup-actions-v102514 .btn{font-size:10px}}
+</style>
+<script id="pkpj-v102514-test-cleanup-script">
+(function(){
+ 'use strict';
+ const VERSION='10.25.14', MAX_PICK=25, PAGE_SIZE=30;
+ const picked=new Map();let displayed=[],page=1,total=0,totalPages=0,pinConfigured=null,busy=false,lastQuery='',lastStatus='';
+ const $c=id=>document.getElementById(id);
+ function admin(){try{return typeof isSuperAdmin==='function'&&isSuperAdmin()&&!!state?.operator?.user_id}catch(e){return false}}
+ function html(v){return String(v==null?'':v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;','\'':'&#39;'}[c]))}
+ function date(v){if(!v)return '—';const d=new Date(v);return isNaN(d)?String(v).slice(0,16):d.toLocaleDateString('ms-MY')}
+ function status(txt){const el=$c('pkpjCleanupInfoV102514');if(el)el.textContent=txt}
+ function valid(){return admin()&&!busy&&picked.size>0&&picked.size<=MAX_PICK&&String($c('pkpjCleanupPhraseV102514')?.value||'').trim().toUpperCase()==='PADAM'&&String($c('pkpjCleanupPinV102514')?.value||'').length>=8}
+ function update(){const btn=$c('pkpjCleanupDeleteV102514'),csv=$c('pkpjCleanupCsvV102514');if(btn)btn.disabled=!valid();if(csv)csv.disabled=!admin()||busy||!picked.size;const s=$c('pkpjCleanupSelectedV102514');if(s)s.textContent=picked.size+' rekod dipilih (maksimum '+MAX_PICK+' setiap proses)'}
+ function rowHtml(r){const id=String(r.loan_id||''),chosen=picked.has(id),suspect=/\b(test|testing|ujian|trial|percubaan|try)\b/i.test(String(r.purpose||''));return `<tr><td><input type="checkbox" class="cleanup-pick-v102514" value="${html(id)}" ${chosen?'checked':''} aria-label="Pilih ${html(id)}"></td><td class="strong">${html(id)}</td><td>${html(r.borrower_name||'—')}</td><td>${html(date(r.request_date))}</td><td>${html(r.purpose||'—')}${suspect?'<div class="pkpj-cleanup-testhint-v102514">Tujuan mungkin ujian — semak dahulu</div>':''}</td><td>${html(r.status||'—')}</td></tr>`}
+ function draw(){const body=$c('pkpjCleanupRowsV102514');if(!body)return;body.innerHTML=displayed.length?displayed.map(rowHtml).join(''):'<tr><td colspan="6" class="empty">Tiada rekod bagi carian ini.</td></tr>';
+   const pg=$c('pkpjCleanupPageV102514');if(pg)pg.textContent=total?'Halaman '+page+' / '+totalPages+' · '+total+' rekod selesai':'Tiada rekod';
+   const a=$c('pkpjCleanupPrevV102514'),b=$c('pkpjCleanupNextV102514');if(a)a.disabled=busy||page<=1;if(b)b.disabled=busy||page>=totalPages;
+   update();
+ }
+ async function load(nextPage=1,newFilter=false){if(!admin()){status('Hanya Super Admin dibenarkan membuka pengurusan ini.');return}if(busy)return;
+   const q=String($c('pkpjCleanupSearchV102514')?.value||'').trim(),st=String($c('pkpjCleanupStatusV102514')?.value||'').trim();
+   if(newFilter||q!==lastQuery||st!==lastStatus){picked.clear();lastQuery=q;lastStatus=st}
+   busy=true;update();const btn=$c('pkpjCleanupLoadV102514');if(btn){btn.disabled=true;btn.textContent='Memuat…'}status('Mendapatkan senarai rekod selesai…');
+   try{const r=await jsonp('admin.test_cleanup.list',{actor_user_id:String(state.operator.user_id),q:q,status:st,page:nextPage,page_size:PAGE_SIZE,_t:Date.now()},{timeoutMs:16000,retries:0,silentProgress:true});
+     displayed=Array.isArray(r?.items)?r.items:[];page=Number(r?.page||nextPage)||1;total=Number(r?.total||0);totalPages=Number(r?.total_pages||0);pinConfigured=!!r?.pin_configured;
+     draw();status((pinConfigured?'':'PIN pemadaman belum disediakan di Apps Script. ')+total+' rekod memenuhi carian. Tick hanya rekod ujian yang hendak dipadam.');
+   }catch(e){status('Senarai tidak dapat dimuatkan: '+String(e?.message||e));try{toast?.('Carian gagal',String(e?.message||e),'err')}catch(_){}
+   }finally{busy=false;if(btn){btn.disabled=false;btn.textContent='Cari / Muat Rekod'}draw()}
+ }
+ function csvCell(v){return '"'+String(v??'').replace(/"/g,'""')+'"'}
+ function exportSelected(){if(!admin()||!picked.size)return;
+   const data=[['ID Pinjaman','Pemohon','Tarikh Mohon','Tujuan','Status'],...[...picked.values()].map(r=>[r.loan_id,r.borrower_name,date(r.request_date),r.purpose,r.status])];
+   const blob=new Blob(['\ufeff'+data.map(r=>r.map(csvCell).join(',')).join('\r\n')],{type:'text/csv;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='rekod_ujian_terpilih_PKPJ.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+ }
+ async function purge(){if(!admin()||!valid())return;const ids=[...picked.keys()];if(ids.length>MAX_PICK)return;
+   if(!confirm('PADAM '+ids.length+' REKOD UJIAN?\n\n'+ids.slice(0,12).join(', ')+(ids.length>12?' dan '+(ids.length-12)+' lagi':'')+'\n\nSemak semula: tindakan ini tidak boleh dibatalkan.'))return;
+   const pin=String($c('pkpjCleanupPinV102514')?.value||'');$c('pkpjCleanupPinV102514').value='';busy=true;update();status('Menghantar permintaan pemadaman terpilih…');
+   try{const res=await postApi('loan.test.purge_batch',{loan_ids:ids,cleanup_pin:pin,actor_user_id:String(state.operator.user_id),actor_name:String(state.operator.name||'')},{maxWait:65000});
+     if(!res?.ok||!Array.isArray(res.deleted_ids))throw new Error('Pengesahan pemadaman tidak lengkap. Semak semula rekod sebelum cuba lagi.');
+     const removed=new Set(res.deleted_ids.map(String));removed.forEach(id=>picked.delete(id));$c('pkpjCleanupPhraseV102514').value='';
+     state.loadedAt.loans=0;state.loadedAt.dashboard=0;state.loadedAt.completedV1015=0;
+     status(removed.size+' rekod telah dipadam. Audit Trail dan nombor ID kekal.');try{toast?.('Rekod ujian berjaya dipadam',removed.size+' rekod telah dibersihkan.','ok')}catch(_){}
+   }catch(e){status('Pemadaman belum disahkan: '+String(e?.message||e)+' Jangan hantar berulang jika proses masih berjalan.');try{toast?.('Pemadaman belum selesai',String(e?.message||e),'err')}catch(_){}
+   }finally{busy=false;update();await load(page,false)}
+ }
+ function boot(){const settings=$c('pkpjTestCleanupSettingsV102514');if(!settings)return;
+   const only=[...settings.querySelectorAll('button,input,select')];
+   // No network request until a Super Admin explicitly presses Search.
+   $c('pkpjCleanupLoadV102514')?.addEventListener('click',()=>load(1,true));
+   $c('pkpjCleanupSearchV102514')?.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();load(1,true)}});
+   $c('pkpjCleanupStatusV102514')?.addEventListener('change',()=>load(1,true));
+   $c('pkpjCleanupPrevV102514')?.addEventListener('click',()=>load(page-1,false));
+   $c('pkpjCleanupNextV102514')?.addEventListener('click',()=>load(page+1,false));
+   $c('pkpjCleanupRowsV102514')?.addEventListener('change',e=>{const cb=e.target.closest?.('.cleanup-pick-v102514');if(!cb)return;const id=String(cb.value||'');if(cb.checked){if(picked.size>=MAX_PICK){cb.checked=false;return toast?.('Had pemilihan','Pilih maksimum '+MAX_PICK+' rekod setiap proses.','err')}const row=displayed.find(r=>String(r.loan_id)===id);if(row)picked.set(id,row)}else picked.delete(id);update()});
+   $c('pkpjCleanupPinV102514')?.addEventListener('input',update);
+   $c('pkpjCleanupPhraseV102514')?.addEventListener('input',update);
+   $c('pkpjCleanupCsvV102514')?.addEventListener('click',exportSelected);
+   $c('pkpjCleanupDeleteV102514')?.addEventListener('click',purge);
+   update();
+ }
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot,{once:true});else boot();
+ window.PKPJ_SETTINGS_CLEANUP_V102514={version:VERSION,role:'SUPER_ADMIN',extra_api_polling:0,explicit_load_only:true,max_delete:MAX_PICK};
+})();
+</script>
+
 </body>
 </html>
