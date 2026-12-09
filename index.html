@@ -8405,5 +8405,107 @@ window.PKPJ_ADMIN_SILENT_BACKGROUND_V10256={version:'10.25.6',background_status_
 })();
 </script>
 
+<!-- =========================================================
+     PKPJ V10.25.12 - ATTENTION FOR WAITING LOAN APPROVALS
+     - Animated sidebar count using CSS (no JS layout changes).
+     - Animated browser favicon: PKPJ logo + blinking red count bubble.
+     - Reuses the existing V10.25.9 nav badge (single MutationObserver).
+     - Starts one lightweight LOCAL interval only when count > 0.
+     - No additional server polling/API, no backend change.
+========================================================= -->
+<style id="pkpj-v102512-pending-pulse-style">
+#pkpjApprovalNavCountV10259.has-pending{
+  animation:pkpjApprovalPulseV102512 2.6s ease-in-out infinite;
+  transform-origin:center;
+}
+@keyframes pkpjApprovalPulseV102512{
+  0%,100%{transform:scale(1);box-shadow:0 3px 10px rgba(170,91,4,.20)}
+  50%{transform:scale(1.17);box-shadow:0 0 0 5px rgba(235,75,75,.12),0 4px 15px rgba(215,55,55,.28)}
+}
+@media(prefers-reduced-motion:reduce){
+  #pkpjApprovalNavCountV10259.has-pending{animation:none!important}
+}
+</style>
+<script id="pkpj-v102512-browser-tab-attention-script">
+(function(){
+  'use strict';
+  const VERSION='10.25.12';
+  const BASE_TITLE='Staff IT | Inventori ICT PKPJ';
+  const BASE_ICON='./pkpj-premium.png?v=10259';
+  const BADGE_ID='pkpjApprovalNavCountV10259';
+  const BLINK_MS=1900;
+  let pendingCount=0, faviconTimer=null, showRed=true, redIcon='', iconForCount=-1;
+  let logo=null, logoReady=false, observer=null, lastIcon='';
+  const reduceMotion=!!(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+
+  function link(){
+    let el=document.querySelector('link[rel="icon"]');
+    if(!el){el=document.createElement('link');el.rel='icon';document.head.appendChild(el)}
+    return el;
+  }
+  function setIcon(src){
+    if(!src||src===lastIcon)return;
+    link().href=src;lastIcon=src;
+  }
+  function drawCountIcon(n){
+    if(!logoReady||!logo)return '';
+    if(n===iconForCount&&redIcon)return redIcon;
+    try{
+      const canvas=document.createElement('canvas');canvas.width=64;canvas.height=64;
+      const c=canvas.getContext('2d');if(!c)return '';
+      c.clearRect(0,0,64,64);c.drawImage(logo,3,3,58,58);
+      c.beginPath();c.arc(49,15,14,0,Math.PI*2);c.fillStyle='#d92f43';c.fill();
+      c.lineWidth=2.8;c.strokeStyle='#fff';c.stroke();
+      c.fillStyle='#fff';c.textAlign='center';c.textBaseline='middle';
+      c.font='bold '+(n>9?'14':'18')+'px Arial,sans-serif';
+      c.fillText(n>9?'9+':String(n),49,15);
+      redIcon=canvas.toDataURL('image/png');iconForCount=n;
+      return redIcon;
+    }catch(e){return ''}
+  }
+  function paint(){
+    if(pendingCount<1){setIcon(BASE_ICON);return}
+    const attention=drawCountIcon(pendingCount);
+    setIcon(showRed&&attention?attention:BASE_ICON);
+  }
+  function stopBlink(){if(faviconTimer!==null){clearInterval(faviconTimer);faviconTimer=null}}
+  function update(){
+    const el=document.getElementById(BADGE_ID);
+    const visible=!!(el&&el.classList.contains('has-pending'));
+    const m=String(el?.textContent||'').match(/\d+/);
+    const n=visible&&m?Math.max(0,parseInt(m[0],10)||0):0;
+    let loggedIn=false;try{loggedIn=!!state?.operator}catch(e){}
+    const count=loggedIn?n:0;
+    if(count!==pendingCount){pendingCount=count;showRed=true;redIcon='';iconForCount=-1}
+    document.title=count>0?'🔔 ('+(count>=99?'99+':count)+') Kelulusan Menunggu | Staff IT PKPJ':BASE_TITLE;
+    if(count===0){stopBlink();paint();return}
+    if(reduceMotion){stopBlink();paint();return}
+    if(faviconTimer===null){
+      faviconTimer=setInterval(function(){if(pendingCount<1){stopBlink();return}showRed=!showRed;paint()},BLINK_MS);
+    }
+    paint();
+  }
+  function initLogo(){
+    try{
+      logo=new Image();
+      logo.onload=function(){logoReady=true;redIcon='';iconForCount=-1;paint()};
+      logo.onerror=function(){logoReady=false;setIcon(BASE_ICON)};
+      logo.src=BASE_ICON;
+    }catch(e){logoReady=false}
+  }
+  function boot(){
+    const el=document.getElementById(BADGE_ID);
+    if(el){
+      el.setAttribute('aria-live','polite');
+      observer=new MutationObserver(update);
+      observer.observe(el,{attributes:true,attributeFilter:['class'],childList:true,characterData:true,subtree:true});
+    }
+    initLogo();update();
+  }
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot,{once:true});else boot();
+  window.addEventListener('pagehide',stopBlink,{once:true});
+  window.PKPJ_APPROVAL_TAB_ATTENTION_V102512={version:VERSION,mode:'PKPJ_FAVICON_BADGE_SLOW_BLINK',new_api:0,new_server_polling:0,refresh:update};
+})();
+</script>
 </body>
 </html>
