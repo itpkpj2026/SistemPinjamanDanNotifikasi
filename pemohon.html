@@ -2466,7 +2466,7 @@ button:not(:disabled):active,.btn:not(:disabled):active,.equipment-category-laun
 <section class="view active" id="view-home">
   <div class="page-head"><div><h1>Selamat datang, <span id="welcomeName">Pemohon</span></h1><p>Urus permohonan pinjaman ICT anda dari satu tempat.</p></div></div>
   <div class="hero">
-    <div class="hero-copy"><div class="eyebrow">PORTAL PEMOHON ICT</div><h2>Pinjaman ICT lebih mudah dan teratur.</h2><p>Pilih peralatan dalam Permohonan Baru dan pantau status sehingga selesai.</p><button class="btn btn-primary" data-go="apply">Mohon Peralatan →</button></div>
+    <div class="hero-copy"><div class="eyebrow">PORTAL PEMOHON ICT</div><h2>Pinjaman ICT lebih mudah dan teratur.</h2><p>Pilih peralatan dalam Permohonan Baru dan pantau status sehingga selesai.</p><button type="button" class="btn btn-primary pkpj-apply-link-v102519" data-go="apply"><span class="apply-arrow-v102519" aria-hidden="true">➜</span><span>Sila Klik di sini untuk membuat permohonan Pinjaman peralatan.</span></button></div>
   </div>
   <div class="kpis">
     <div class="card kpi" style="--accent:var(--yellow)"><div class="kpi-top">MENUNGGU KELULUSAN <span class="kpi-icon">◷</span></div><div class="kpi-value" id="kpiPending">—</div><div class="kpi-foot">Permohonan sedang diproses</div></div>
@@ -8151,6 +8151,29 @@ document.addEventListener('DOMContentLoaded',()=>{
  window.PKPJ_APPLICANT_REMINDER_V10255={version:VERSION,new_polling:false,new_sheet:false,extension_button_confirmed:true};
 })();
 </script>
+
+<style id="pkpj-apply-blink-v102519-style">
+#view-home .pkpj-apply-link-v102519 {
+ display:inline-flex!important;align-items:center;justify-content:flex-start;gap:10px;max-width:100%;
+ margin:8px 0 0!important;padding:12px 16px!important;white-space:normal!important;
+ text-align:left!important;line-height:1.45!important;font-size:14px!important;font-weight:800!important;
+ border:1px solid #126cff!important;border-radius:12px!important;background:linear-gradient(110deg,#0d3765,#126cff)!important;color:white!important;
+ box-shadow:0 4px 18px rgba(18,108,255,.28);animation:pkpjApplyPulseV102519 1.6s ease-in-out infinite;
+}
+#view-home .pkpj-apply-link-v102519 .apply-arrow-v102519{font-size:20px;flex-shrink:0;line-height:1}
+@keyframes pkpjApplyPulseV102519{0%,100%{box-shadow:0 4px 15px rgba(18,108,255,.22);filter:brightness(1)}50%{box-shadow:0 0 0 5px rgba(18,108,255,.18),0 6px 24px rgba(18,108,255,.45);filter:brightness(1.25)}}
+#view-home .pkpj-apply-link-v102519:focus-visible{outline:3px solid #f7aa16!important;outline-offset:3px}
+@media(prefers-reduced-motion:reduce){#view-home .pkpj-apply-link-v102519{animation:none!important}}
+/* V10.25.22: mobile-first CTA. Text wraps and the entire width is tappable. */
+#view-home .pkpj-apply-link-v102519>span:last-child{min-width:0;overflow-wrap:break-word}
+@media(max-width:760px){
+ #view-home .hero-copy{max-width:100%!important;width:100%!important;min-width:0!important}
+ #view-home .pkpj-apply-link-v102519{display:flex!important;width:100%!important;max-width:100%!important;min-width:0!important;box-sizing:border-box;min-height:52px!important;font-size:14px!important;line-height:1.45!important;padding:12px 14px!important;gap:9px;justify-content:flex-start!important;white-space:normal!important}
+ #view-home .pkpj-apply-link-v102519>span:last-child{flex:1;min-width:0;overflow-wrap:break-word}
+ #view-home .pkpj-apply-link-v102519 .apply-arrow-v102519{font-size:19px}
+}
+@media(max-width:360px){#view-home .hero-copy{padding:16px 12px!important}#view-home .pkpj-apply-link-v102519{font-size:13px!important;padding:11px 10px!important;gap:8px}}
+</style>
 
 </body>
 </html>
