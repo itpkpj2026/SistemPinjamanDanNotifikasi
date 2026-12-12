@@ -1410,6 +1410,7 @@ button:not(:disabled):active,.btn:not(:disabled):active,.asset-icon-btn:not(:dis
 <button class="nav-btn" data-view="assets"><span class="nav-ico">▣</span>Inventori ICT</button>
 <button class="nav-btn" data-view="loans"><span class="nav-ico">✓</span>Permohonan Kelulusan Pinjaman</button>
 <button class="nav-btn" data-view="reports"><span class="nav-ico">▥</span>Laporan</button>
+<button type="button" id="pkpjPushEmailNavV102522" class="nav-btn"><span class="nav-ico" aria-hidden="true">✉</span>Push E-mel</button>
 <button class="nav-btn" data-view="settings"><span class="nav-ico">⚙</span>Tetapan</button>
 </nav><div class="sidebar-bottom">
       <div class="operator-mini" id="operatorMini">
@@ -2002,7 +2003,7 @@ function startApprovalAutoRefresh(){
 
 
 function bindNavigation(){
-  $$('.nav-btn').forEach(btn=>{
+  $$('.nav-btn[data-view]').forEach(btn=>{
     btn.addEventListener('click',()=>{
       showView(btn.dataset.view);
       $('#sidebar').classList.remove('open');
@@ -8716,6 +8717,244 @@ window.PKPJ_ADMIN_SILENT_BACKGROUND_V10256={version:'10.25.6',background_status_
  window.PKPJ_SETTINGS_CLEANUP_V102514={version:VERSION,role:'SUPER_ADMIN',extra_api_polling:0,explicit_load_only:true,max_delete:MAX_PICK};
 })();
 </script>
+
+<style id="pkpj-push-email-v102522-style">
+#pkpjPushEmailNavV102522 .nav-ico{color:#126cff;font-size:22px}
+#pkpjPushEmailDialogV102522{width:min(940px,calc(100vw - 28px));max-height:calc(100dvh - 28px);padding:0;border:1px solid #d7e5f2;border-radius:20px;background:#fff;color:#0d1b3d;box-shadow:0 28px 90px #0d24404d;overflow:auto}
+#pkpjPushEmailDialogV102522::backdrop{background:rgba(9,28,53,.56);backdrop-filter:blur(3px)}
+.pe-head{display:flex;align-items:flex-start;justify-content:space-between;gap:15px;padding:21px 24px;background:linear-gradient(125deg,#0d3765,#126cff);color:white}
+.pe-head h2{margin:0 0 6px;font-size:21px}.pe-head p{margin:0;color:#e1eeff;font-size:13px}
+.pe-close{background:#ffffff23;border:1px solid #ffffff55;border-radius:10px;color:#fff;font-size:24px;line-height:1;width:35px;height:35px;flex-shrink:0}
+.pe-main{padding:20px 24px}.pe-columns{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:18px}
+.pe-panel{border:1px solid #dce7f1;border-radius:13px;padding:16px;min-width:0;background:#fbfdff}.pe-panel h3{font-size:15px;margin:0 0 7px}.pe-panel p{font-size:13px;line-height:1.6;margin:8px 0;color:#425671}
+.pe-label{display:block;font-weight:750;font-size:13px;margin:12px 0 5px}.pe-input{width:100%;min-width:0;border:1px solid #cbd9e8;border-radius:9px;background:#fff;padding:10px;font:inherit}
+.pe-tools{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:10px 0}.pe-tools button{font-size:12px}
+.pe-metrics{font-size:12px;line-height:1.65;color:#425671;background:#eef5ff;padding:10px;border-radius:9px}
+.pe-list{max-height:260px;overflow:auto;border:1px solid #dce7f1;border-radius:10px;background:white}
+.pe-item{display:flex;gap:10px;align-items:flex-start;padding:10px;border-bottom:1px solid #edf2f8;cursor:pointer;min-width:0}.pe-item:last-child{border-bottom:0}.pe-item input{margin-top:4px;width:17px;height:17px;flex-shrink:0}.pe-item span{min-width:0;overflow-wrap:anywhere}.pe-item strong{display:block;font-size:13px}.pe-item small{color:#526680;font-size:12px}.pe-empty{padding:12px;color:#607289;font-size:13px}
+.pe-preview{background:white;border:1px solid #dce7f1;border-radius:10px;overflow:hidden}.pe-preview-header{background:#0d3765;padding:13px;color:white;font-size:14px;font-weight:800}.pe-preview-body{padding:12px}.pe-preview-body p{font-size:12px;line-height:1.55}.pe-preview-body a{color:#145da6;overflow-wrap:anywhere}.pe-preview-cta{display:block;background:#126cff;color:white!important;border-radius:8px;text-decoration:none!important;padding:11px;text-align:center;font-size:12px;font-weight:800;margin:12px 0}
+.pe-note{background:#edf6ff;border-left:3px solid #126cff;padding:8px}.pe-footer{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:16px}
+.pe-status{font-size:13px;line-height:1.5;color:#3b526d;white-space:pre-wrap;overflow-wrap:anywhere;min-height:22px;margin-top:12px}
+.pe-progress{display:none;height:8px;margin:8px 0;border-radius:9px;background:#e1eaf4;overflow:hidden}.pe-progress>div{height:100%;width:0;background:linear-gradient(90deg,#126cff,#1eb46a);transition:width .25s}.pe-results{max-height:175px;overflow:auto;font-size:12px;line-height:1.5}
+.pe-result{padding:6px 0;border-bottom:1px solid #e4ebf4;overflow-wrap:anywhere}.pe-result b{color:#164b76}.pe-result[data-status="SENT"] b{color:#127742}.pe-result[data-status="FAILED"] b,.pe-result[data-status="UNKNOWN"] b{color:#c1374e}
+#pkpjPushEmailDialogV102522 button:disabled{opacity:.5;cursor:not-allowed}
+/* V10.25.22: responsive modal, with independently scrolling content and visible send/status bar. */
+#pkpjPushEmailDialogV102522{max-height:calc(100vh - 28px);max-height:calc(100dvh - 28px);max-width:calc(100vw - 28px);overflow:hidden;margin:auto}
+#pkpjPushEmailDialogV102522[open]{display:flex;flex-direction:column}
+#pkpjPushEmailDialogV102522 .pe-head{flex:0 0 auto}
+#pkpjPushEmailDialogV102522 .pe-head>div{min-width:0;overflow-wrap:anywhere}
+#pkpjPushEmailDialogV102522 .pe-main{flex:1 1 auto;min-height:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+#pkpjPushEmailDialogV102522 .pe-bottom{flex:0 0 auto;padding:12px 24px 16px;border-top:1px solid #dce7f1;background:#fff;box-shadow:0 -6px 18px #17324d0c}
+#pkpjPushEmailDialogV102522 .pe-footer{margin-top:8px}
+#pkpjPushEmailDialogV102522 .pe-status{margin:4px 0 0;min-height:0;max-height:86px;overflow:auto}
+#pkpjPushEmailDialogV102522 .pe-progress{margin:4px 0 8px}
+#pkpjPushEmailDialogV102522 .pe-results{max-height:none;margin:12px 0;color:#334b64}
+#pkpjPushEmailDialogV102522 .pe-results:empty{display:none}
+#pkpjPushEmailDialogV102522 .pe-preview-details>summary{list-style:none;display:flex;align-items:center;justify-content:space-between;gap:8px;cursor:pointer;color:#18334e;min-height:36px;font-size:14px;font-weight:800}
+#pkpjPushEmailDialogV102522 .pe-preview-details>summary::-webkit-details-marker{display:none}
+#pkpjPushEmailDialogV102522 .pe-preview-details>summary::after{content:'⌄';font-size:20px;line-height:1;color:#126cff;flex-shrink:0;transition:transform .2s}
+#pkpjPushEmailDialogV102522 .pe-preview-details[open]>summary::after{transform:rotate(180deg)}
+#pkpjPushEmailDialogV102522 .pe-preview-details>summary:focus-visible{outline:2px solid #126cff;outline-offset:3px;border-radius:6px}
+#pkpjPushEmailDialogV102522 .pe-footer .btn{min-width:0;white-space:normal;overflow-wrap:anywhere}
+@media (max-width:760px), (max-height:540px) and (max-width:1100px){
+  #pkpjPushEmailNavV102522{min-height:44px!important}
+  #pkpjPushEmailDialogV102522{position:fixed;inset:0;width:100%;max-width:100%;height:100vh;height:100dvh;max-height:100vh;max-height:100dvh;margin:0;border:0;border-radius:0;box-shadow:none}
+  #pkpjPushEmailDialogV102522 .pe-head{padding:calc(12px + env(safe-area-inset-top,0px)) max(14px,env(safe-area-inset-right,0px)) 12px max(14px,env(safe-area-inset-left,0px));gap:12px}
+  #pkpjPushEmailDialogV102522 .pe-head h2{font-size:19px;line-height:1.25}
+  #pkpjPushEmailDialogV102522 .pe-head p{font-size:12px;line-height:1.45}
+  #pkpjPushEmailDialogV102522 .pe-close{width:44px;height:44px;min-width:44px;min-height:44px}
+  #pkpjPushEmailDialogV102522 .pe-main{padding:12px max(12px,env(safe-area-inset-right,0px)) 14px max(12px,env(safe-area-inset-left,0px))}
+  #pkpjPushEmailDialogV102522 .pe-columns{grid-template-columns:minmax(0,1fr);gap:12px}
+  #pkpjPushEmailDialogV102522 .pe-panel{padding:12px;border-radius:12px}
+  #pkpjPushEmailDialogV102522 .pe-panel h3{font-size:15px}
+  #pkpjPushEmailDialogV102522 .pe-panel p{font-size:13px}
+  #pkpjPushEmailDialogV102522 .pe-input{font-size:16px!important;min-height:46px;padding:10px 12px}
+  #pkpjPushEmailDialogV102522 .pe-tools{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;align-items:center}
+  #pkpjPushEmailDialogV102522 .pe-tools strong{grid-column:1/-1;text-align:right}
+  #pkpjPushEmailDialogV102522 .pe-tools button{min-width:0;min-height:44px!important;white-space:normal;font-size:12px!important;padding:9px 6px!important}
+  #pkpjPushEmailDialogV102522 #peLoadV102522{min-height:44px!important;width:100%;white-space:normal}
+  #pkpjPushEmailDialogV102522 .pe-list{max-height:260px;max-height:clamp(152px,40dvh,340px);overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch}
+  #pkpjPushEmailDialogV102522 .pe-item{min-height:55px;align-items:center;padding:10px 9px;gap:10px}
+  #pkpjPushEmailDialogV102522 .pe-item input{width:22px;height:22px;min-width:22px;margin:0;accent-color:#126cff}
+  #pkpjPushEmailDialogV102522 .pe-item strong{font-size:14px;line-height:1.35;overflow-wrap:anywhere}
+  #pkpjPushEmailDialogV102522 .pe-item small{display:block;font-size:12px;overflow-wrap:anywhere;line-height:1.4}
+  #pkpjPushEmailDialogV102522 .pe-preview-details>summary{min-height:44px}
+  #pkpjPushEmailDialogV102522 .pe-preview-body a{overflow-wrap:anywhere;word-break:break-word}
+  #pkpjPushEmailDialogV102522 .pe-preview-cta{min-height:44px;display:flex;align-items:center;justify-content:center}
+  #pkpjPushEmailDialogV102522 .pe-bottom{padding:9px max(12px,env(safe-area-inset-right,0px)) calc(10px + env(safe-area-inset-bottom,0px)) max(12px,env(safe-area-inset-left,0px))}
+  #pkpjPushEmailDialogV102522 .pe-footer{display:flex;flex-direction:column;align-items:stretch;gap:5px;margin-top:6px}
+  #pkpjPushEmailDialogV102522 .pe-footer span{font-size:11px!important;line-height:1.4}
+  #pkpjPushEmailDialogV102522 #peSendV102522{width:100%;min-height:48px!important;font-size:14px!important;text-align:center;justify-content:center}
+  #pkpjPushEmailDialogV102522 .pe-status{font-size:12px;line-height:1.4;max-height:68px;margin:3px 0}
+  #pkpjPushEmailDialogV102522 .pe-progress{height:8px}
+}
+@media(max-width:360px){#pkpjPushEmailDialogV102522 .pe-main{padding-left:8px;padding-right:8px}#pkpjPushEmailDialogV102522 .pe-panel{padding:10px}#pkpjPushEmailDialogV102522 .pe-head h2{font-size:18px}}
+@media(prefers-reduced-motion:reduce){#pkpjPushEmailDialogV102522 .pe-progress>div,#pkpjPushEmailDialogV102522 .pe-preview-details>summary::after{transition:none}}
+</style>
+<dialog id="pkpjPushEmailDialogV102522" aria-labelledby="peTitleV102522">
+ <header class="pe-head"><div><h2 id="peTitleV102522">✉ Push E-mel</h2><p>Peringatan pendaftaran rekod pinjaman peralatan ICT kepada staf berdaftar.</p></div><button type="button" class="pe-close" id="peCloseV102522" aria-label="Tutup">×</button></header>
+ <div class="pe-main">
+  <div class="pe-columns">
+   <div class="pe-panel">
+    <h3>1. Pilih penerima</h3><p>Hanya staf aktif dengan alamat e-mel sah akan disenaraikan. Alamat berulang ditapis secara automatik.</p>
+    <button type="button" class="btn btn-primary" id="peLoadV102522">Muat Semula Staf</button>
+    <div class="pe-metrics" id="peMetricsV102522" style="margin-top:12px">Senarai staf dan kuota dimuatkan apabila menu dibuka.</div>
+    <label class="pe-label" for="peSearchV102522">Cari nama / e-mel / unit</label>
+    <input id="peSearchV102522" type="search" class="pe-input" placeholder="Taip untuk mencari..." disabled>
+    <div class="pe-tools"><button type="button" class="btn btn-sm" id="peAllV102522" disabled>Pilih Semua</button><button type="button" class="btn btn-sm" id="peNoneV102522" disabled>Nyahpilih Semua</button><strong id="peCountV102522" style="font-size:12px">0 dipilih</strong></div>
+    <div class="pe-list" id="peListV102522"><div class="pe-empty">Senarai belum dimuatkan.</div></div>
+   </div>
+   <details class="pe-panel pe-preview-details" id="pePreviewV102522" open>
+    <summary>2. Pratonton e-mel</summary><p><strong>Subjek:</strong> [PKPJ ICT] Peringatan Pendaftaran Rekod Pinjaman Peralatan</p>
+    <div class="pe-preview"><div class="pe-preview-header">UNIT IT • PKPJ<br>Peringatan Pendaftaran Rekod Pinjaman Peralatan ICT</div>
+     <div class="pe-preview-body"><p>Assalamualaikum dan salam sejahtera, <strong>[Nama Staf]</strong>.</p>
+      <p>Dimaklumkan bahawa semua warga kerja PKPJ yang sedang menggunakan atau meminjam peralatan ICT milik PKPJ dimohon untuk mendaftarkan rekod pinjaman peralatan berkenaan melalui Sistem Pinjaman ICT PKPJ.</p>
+      <p>Sila log masuk ke Portal Pemohon, pilih peralatan yang dipinjam dan lengkapkan maklumat permohonan bagi memastikan rekod pinjaman aset sentiasa tepat, terkini dan teratur.</p>
+      <a class="pe-preview-cta" href="https://itpkpj2026.github.io/SistemPinjamanDanNotifikasi/pemohon.html" target="_blank" rel="noopener noreferrer">DAFTAR REKOD PINJAMAN</a>
+      <p>Pautan: <a href="https://itpkpj2026.github.io/SistemPinjamanDanNotifikasi/pemohon.html" target="_blank" rel="noopener noreferrer">https://itpkpj2026.github.io/SistemPinjamanDanNotifikasi/pemohon.html</a></p>
+      <p class="pe-note">Sekiranya rekod pinjaman telah didaftarkan, sila abaikan peringatan ini.</p>
+      <p>Kerjasama dan perhatian tuan/puan amat dihargai. Sekian, terima kasih.</p>
+      <p><strong>UNIT TEKNOLOGI MAKLUMAT (IT)</strong><br>Perbadanan Kemajuan Perumahan Johor (PKPJ)</p>
+     </div>
+    </div>
+    <p>E-mel dihantar secara individu, dengan nama staf masing-masing. Tiada alamat penerima lain dipaparkan dalam e-mel.</p>
+   </details>
+  </div>
+  <div class="pe-results" id="peResultsV102522"></div>
+ </div>
+ <footer class="pe-bottom">
+  <div class="pe-progress" id="peProgressV102522" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div></div></div>
+  <div class="pe-status" id="peStatusV102522" role="status" aria-live="polite"></div>
+  <div class="pe-footer"><span style="font-size:12px;color:#526680">Hanya dihantar setelah pengesahan. Satu peringatan per alamat setiap hari.</span><button type="button" class="btn btn-primary" id="peSendV102522" disabled>Hantar E-mel (0)</button></div>
+ </footer>
+</dialog>
+<script id="pkpj-push-email-v102522-script">
+(function(){
+ 'use strict';
+ const $e=id=>document.getElementById(id+'V102522');
+ const dialog=document.getElementById('pkpjPushEmailDialogV102522');
+ const nav=document.getElementById('pkpjPushEmailNavV102522');
+ let rows=[], picked=new Set(), quota=0, busy=false, loaded=false, locked=false, actorId='', summary={}, generation=0, lastFilter='';
+ const canUse=()=>!!state?.operator?.user_id&&['SUPER_ADMIN','STAFF_IT'].includes(String(state.operator.role||''));
+ const sameActor=()=>canUse()&&String(state.operator.user_id)===actorId;
+ const status=s=>{$e('peStatus').textContent=s;};
+ const html=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ function draw(){
+   const q=$e('peSearch').value.trim().toLowerCase();
+   const matches=rows.filter(r=>[r.name,r.email,r.unit,r.department].join(' ').toLowerCase().includes(q));
+   const list=$e('peList'), previousTop=q===lastFilter?(list.scrollTop||0):0;lastFilter=q;
+   list.innerHTML=matches.length?matches.map(r=>'<label class="pe-item"><input type="checkbox" data-pe-id="'+html(r.user_id)+'" '+(picked.has(r.user_id)?'checked ':'')+(busy||locked?'disabled ':'')+'><span><strong>'+html(r.name)+'</strong><small>'+html(r.email)+(r.unit?' • '+html(r.unit):'')+'</small></span></label>').join(''):'<div class="pe-empty">'+(loaded?'Tiada staf sepadan.':'Senarai belum dimuatkan.')+'</div>';
+   list.scrollTop=previousTop;
+   $e('peCount').textContent=picked.size+' dipilih';
+   $e('peMetrics').textContent=loaded?summary.active_total+' staf aktif · '+rows.length+' e-mel unik sah · '+summary.missing_email+' tiada/invalid e-mel · '+summary.duplicate_email+' alamat berulang. Kuota semasa: '+quota+'.':'Senarai staf dan kuota dimuatkan apabila menu dibuka.';
+   $e('peSearch').disabled=!loaded||busy||locked;
+   $e('peAll').disabled=!loaded||busy||locked;
+   $e('peNone').disabled=!picked.size||busy||locked;
+   $e('peLoad').disabled=busy||locked;
+   $e('peClose').disabled=busy&&locked;
+   $e('peSend').disabled=busy||locked||!loaded||!sameActor()||!picked.size||picked.size>quota;
+   $e('peSend').textContent='Hantar E-mel ('+picked.size+')';
+ }
+ function reset(){
+   generation++;
+   rows=[];picked.clear();quota=0;busy=false;loaded=false;locked=false;summary={};actorId='';
+   $e('peSearch').value='';lastFilter='';$e('peList').scrollTop=0;$e('peResults').textContent='';
+   $e('peProgress').style.display='none';$e('peProgress').firstElementChild.style.width='0%';
+   status('');draw();
+ }
+ function open(){
+   if(!canUse()){toast('Akses tidak dibenarkan','Sila log masuk sebagai Staf IT.','err');return;}
+   reset();actorId=String(state.operator.user_id);
+   document.getElementById('sidebar')?.classList.remove('open');
+   const mobile=typeof matchMedia==='function'&&matchMedia('(max-width:760px), (max-height:540px) and (max-width:1100px)').matches;
+   $e('pePreview').open=!mobile;
+   dialog.showModal();load();
+ }
+ function close(force=false){
+   if(busy&&locked&&!force)return;
+   if(dialog.open)dialog.close();
+   reset();
+ }
+ async function load(){
+   if(busy||locked||!sameActor())return;
+   busy=true;loaded=false;rows=[];picked.clear();status('Mendapatkan senarai staf berdaftar...');draw();
+   const own=generation,actor=actorId;
+   try{
+     let page=1, pages=1, collected=[];
+     do{
+       if(own!==generation||!sameActor())return;
+       const r=await jsonp('admin.push_email.list',{actor_user_id:actor,page:page,_t:Date.now()},{timeoutMs:15000,retries:0,silentProgress:true});
+       if(own!==generation)return;
+       if(!r?.ok||!Array.isArray(r.items))throw new Error('Senarai staf tidak dapat disahkan. Pastikan backend V10.25.22 telah dideploy.');
+       summary=r;quota=Number(r.remaining_quota)||0;pages=Number(r.total_pages)||1;
+       collected.push(...r.items);page++;
+     }while(page<=pages);
+     rows=[...new Map(collected.map(r=>[String(r.user_id),{...r,user_id:String(r.user_id)}])).values()];
+     loaded=true;
+     status(rows.length?'Pilih staf yang ingin menerima peringatan.':'Tiada staf aktif dengan e-mel sah.');
+   }catch(e){if(own===generation)status('Senarai tidak dapat dimuatkan: '+String(e?.message||e));}
+   finally{if(own===generation){busy=false;draw();}}
+ }
+ function addResult(row){
+   const p=document.createElement('div');p.className='pe-result';p.dataset.status=row.status;
+   const label={SENT:'BERJAYA DIHANTAR',FAILED:'GAGAL / SEMAK',SKIPPED:'DILANGKAU',QUOTA:'KUOTA HABIS',UNKNOWN:'BELUM DISAHKAN',NOT_SENT:'BELUM DIHANTAR'}[row.status]||row.status;
+   p.innerHTML='<b>'+html(label)+'</b> — '+html(row.name||row.user_id)+(row.email?' ('+html(row.email)+')':'')+'<br>'+html(row.message||'');$e('peResults').appendChild(p);
+ }
+ function updateProgress(n,total){
+   const pct=Math.round(n/total*100);$e('peProgress').style.display='block';
+   $e('peProgress').firstElementChild.style.width=pct+'%';$e('peProgress').setAttribute('aria-valuenow',String(pct));
+ }
+ async function send(){
+   if($e('peSend').disabled||!sameActor()||busy)return;
+   const ids=[...picked], actor=actorId;
+   if(!confirm('Hantar peringatan pendaftaran rekod pinjaman kepada '+ids.length+' alamat e-mel staf yang dipilih?'))return;
+   const batch=Math.max(1,Math.min(10,Number(summary.batch_size)||10));
+   const campaign='PE-'+Date.now()+'-'+Math.random().toString(36).slice(2,12);
+   const own=generation;busy=true;locked=true;$e('peResults').textContent='';draw();updateProgress(0,ids.length);
+   let sent=0,failed=0,skipped=0,blocked=0,unknown=0,notSent=0,processed=0,auditIssue=false;
+   const findRow=id=>rows.find(r=>r.user_id===id)||{user_id:id};
+   try{
+     for(let i=0;i<ids.length;i+=batch){
+       if(own!==generation||!sameActor())return;
+       const group=ids.slice(i,i+batch);
+       status('Sedang menghantar '+Math.min(i+1,ids.length)+'–'+Math.min(i+batch,ids.length)+' daripada '+ids.length+' penerima... ('+Math.round(processed/ids.length*100)+'%)');
+       let r;
+       try{
+         r=await postApi('admin.push_email.send',{actor_user_id:actor,user_ids:group,campaign_id:campaign},{maxWait:90000});
+         if(own!==generation)return;
+         if(!r?.ok||!Array.isArray(r.results)||r.results.length!==group.length||group.some(id=>!r.results.some(z=>String(z.user_id)===id)))throw new Error('Resit penghantaran tidak lengkap.');
+       }catch(e){
+         if(own!==generation)return;
+         unknown+=group.length;group.forEach(id=>addResult({...findRow(id),status:'UNKNOWN',message:'Status belum disahkan: '+String(e?.message||e).slice(0,180)+'. Jangan hantar semula tanpa semakan.'}));
+         const rest=ids.slice(i+group.length);notSent+=rest.length;rest.forEach(id=>addResult({...findRow(id),status:'NOT_SENT',message:'Proses dihentikan selepas kelompok tidak disahkan.'}));
+         break;
+       }
+       r.results.forEach(addResult);sent+=Number(r.sent)||0;failed+=Number(r.failed)||0;skipped+=Number(r.skipped)||0;blocked+=Number(r.quota_blocked)||0;
+       if(r.audit_recorded===false)auditIssue=true;
+       quota=Number(r.remaining_quota)||0;processed+=group.length;updateProgress(processed,ids.length);
+       if(quota<1&&i+group.length<ids.length){
+         const rest=ids.slice(i+group.length);notSent+=rest.length;rest.forEach(id=>addResult({...findRow(id),status:'NOT_SENT',message:'Kuota e-mel harian telah habis.'}));break;
+       }
+     }
+     status('Ringkasan: '+sent+' berjaya dihantar · '+failed+' gagal/semak · '+skipped+' dilangkau · '+blocked+' kuota habis · '+unknown+' belum disahkan · '+notSent+' belum dihantar.'+(auditIssue?' Ada rekod audit gagal disimpan.':'')+(unknown?' Semak Audit Trail sebelum menghantar semula.':''));
+     if(!unknown&&!notSent)updateProgress(ids.length,ids.length);
+   }finally{if(own===generation){busy=false;draw();}}
+ }
+ nav.addEventListener('click',open);
+ $e('peClose').addEventListener('click',()=>close());
+ dialog.addEventListener('cancel',e=>{e.preventDefault();close();});
+ $e('peLoad').addEventListener('click',load);
+ $e('peSearch').addEventListener('input',draw);
+ $e('peAll').addEventListener('click',()=>{rows.forEach(r=>picked.add(r.user_id));draw();if(picked.size>quota)status('Bilangan pilihan melebihi kuota semasa. Kurangkan pilihan.');});
+ $e('peNone').addEventListener('click',()=>{picked.clear();draw();});
+ $e('peList').addEventListener('change',e=>{const id=e.target.dataset.peId;if(!id||busy||locked)return;if(e.target.checked)picked.add(id);else picked.delete(id);draw();if(picked.size>quota)status('Bilangan pilihan melebihi kuota semasa. Kurangkan pilihan.');});
+ $e('peSend').addEventListener('click',send);
+ const existingLogout=window.operatorLogout;
+ if(typeof existingLogout==='function')window.operatorLogout=operatorLogout=function(){if(dialog.open)close(true);return existingLogout.apply(this,arguments);};
+ draw();
+})();
+</script>
+
 
 </body>
 </html>
