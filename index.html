@@ -1410,7 +1410,7 @@ button:not(:disabled):active,.btn:not(:disabled):active,.asset-icon-btn:not(:dis
 <button class="nav-btn" data-view="assets"><span class="nav-ico">▣</span>Inventori ICT</button>
 <button class="nav-btn" data-view="loans"><span class="nav-ico">✓</span>Permohonan Kelulusan Pinjaman</button>
 <button class="nav-btn" data-view="reports"><span class="nav-ico">▥</span>Laporan</button>
-<button type="button" id="pkpjPushEmailNavV102522" class="nav-btn"><span class="nav-ico" aria-hidden="true">✉</span>Push E-mel</button>
+<button type="button" id="pkpjPushEmailNavV102522" class="nav-btn super-admin-only role-hidden"><span class="nav-ico" aria-hidden="true">✉</span>Push E-mel</button>
 <button class="nav-btn" data-view="settings"><span class="nav-ico">⚙</span>Tetapan</button>
 </nav><div class="sidebar-bottom">
       <div class="operator-mini" id="operatorMini">
@@ -1564,16 +1564,19 @@ button:not(:disabled):active,.btn:not(:disabled):active,.asset-icon-btn:not(:dis
     <details class="settings-accordion super-admin-only">
       <summary>
         <span class="settings-acc-icon">🔐</span>
-        <span><b>Akses Portal Admin — Staf IT</b><small>Tambah, aktifkan atau nyahaktifkan akses staf IT.</small></span>
+        <span><b>Akses Portal Admin — Staf IT / Super Admin</b><small>Lantik staf berdaftar sebagai Staf IT atau Super Admin. Urus akses sedia ada.</small></span>
         <i>＋</i>
       </summary>
       <div class="settings-accordion-body">
         <div class="card panel">
           <div class="form-grid" style="grid-template-columns:1fr">
-            <div class="form-group"><label>Nama</label><input class="field" id="itOperatorName" placeholder="Nama staf IT"></div>
+            <div class="form-group"><label for="itOperatorExistingV102523">Pilih staf berdaftar</label><select class="field" id="itOperatorExistingV102523"><option value="">Pilih staf…</option></select></div>
+            <div class="form-group"><label for="itOperatorName">Atau nama baharu (jika belum berdaftar)</label><input class="field" id="itOperatorName" placeholder="Nama penuh staf" autocomplete="off"></div>
+            <div class="form-group"><label for="itOperatorRoleV102523">Peranan akses</label><select class="field" id="itOperatorRoleV102523"><option value="STAFF_IT">Staf IT</option><option value="SUPER_ADMIN">Super Admin</option></select></div>
+            <small style="color:#526680">Super Admin boleh mengurus semua akses dan menghantar Push E-mel. Pilih rekod yang tepat untuk mengekalkan sejarah pinjaman staf.</small>
           </div>
-          <button class="btn btn-primary" type="button" id="addItOperatorBtn">＋ Tambah Akses</button>
-          <div class="table-wrap section-gap"><table><thead><tr><th>NAMA</th><th>STATUS</th><th>TINDAKAN</th></tr></thead><tbody id="itOperatorRows"></tbody></table></div>
+          <button class="btn btn-primary" type="button" id="addItOperatorBtn" disabled>＋ Lantik / Tambah Akses</button>
+          <div class="table-wrap section-gap"><table><thead><tr><th>NAMA</th><th>PERANAN</th><th>STATUS</th><th>TINDAKAN</th></tr></thead><tbody id="itOperatorRows"></tbody></table></div>
         </div>
       </div>
     </details>
@@ -3569,7 +3572,7 @@ function applyOperatorSession(operator){
 
   if(operator){
     $('#operatorName').textContent=operator.name||'Staf IT';
-    $('#operatorRole').textContent='Staf IT';
+    $('#operatorRole').textContent=isSuperAdmin()?'Super Admin':'Staf IT';
     $('#adminLoginOverlay').classList.add('hidden');
   }else{
     $('#operatorName').textContent='Belum log masuk';
@@ -3600,6 +3603,9 @@ async function initOperatorSession(){
     setTimeout(()=>loadOperatorOptions(true).then(list=>{
       const live=(list||[]).find(x=>String(x.user_id)===String(cachedLive.user_id));
       if(!live) operatorLogout(false);
+      else if(String(state.operator?.user_id)===String(live.user_id)&&String(state.operator?.role)!==String(live.role)){
+        const session={user_id:live.user_id,name:live.name,role:live.role};saveStoredOperator(session);applyOperatorSession(session);
+      }
     }).catch(err=>console.warn('Pengesahan Staf IT latar tertangguh.',err)),900);
     return true;
   }
@@ -3726,37 +3732,49 @@ async function bootstrapSuperAdmin(){
 }
 
 
+function renderAdminAppointmentV102523(){
+  const select=$('#itOperatorExistingV102523'),btn=$('#addItOperatorBtn');
+  if(!select||!btn)return;
+  const keep=select.value;
+  const active=x=>['ya','yes','true','1','aktif','active'].includes(String(x.active??'').trim().toLowerCase());
+  const rows=(state.users||[]).filter(x=>x.user_id&&String(x.name||'').trim()&&active(x)&&String(x.role||'')!=='SUPER_ADMIN')
+    .sort((x,y)=>String(x.name||'').localeCompare(String(y.name||''),'ms'));
+  select.innerHTML='<option value="">Pilih staf…</option>'+rows.map(x=>`<option value="${attr(x.user_id)}">${esc(x.name)} — ${esc([x.unit,x.user_id].filter(Boolean).join(' / '))}${x.role==='STAFF_IT'?' (Staf IT)':''}</option>`).join('');
+  if(rows.some(x=>String(x.user_id)===keep))select.value=keep;
+  btn.disabled=!isSuperAdmin()||!state.usersCompleteV9||btn.dataset.saving==='1';
+}
+
 async function addItOperator(){
-  if(!isSuperAdmin()){
-    return toast('Akses terhad','Akaun ini tidak dibenarkan mengurus akses staf IT.','err');
-  }
-
-  const name=($('#itOperatorName')?.value||'').trim();
-  const role='STAFF_IT';
-
-  if(!name) return toast('Nama diperlukan','Masukkan nama staf IT.','err');
-
+  if(!isSuperAdmin())return toast('Akses terhad','Hanya Super Admin boleh melantik pentadbir.','err');
+  if(!state.usersCompleteV9)return toast('Senarai belum tersedia','Buka Tetapan dan tunggu senarai staf selesai dimuatkan.','err');
+  const select=$('#itOperatorExistingV102523'),input=$('#itOperatorName'),btn=$('#addItOperatorBtn');
+  if(btn.dataset.saving==='1')return;
+  const selected=String(select?.value||''),name=String(input?.value||'').trim();
+  const role=String($('#itOperatorRoleV102523')?.value||'STAFF_IT');
+  if(!['STAFF_IT','SUPER_ADMIN'].includes(role))return;
+  if(selected&&name)return toast('Pilih satu sahaja','Pilih staf berdaftar atau isi nama baharu, bukan kedua-duanya.','err');
+  if(!selected&&!name)return toast('Nama diperlukan','Pilih staf berdaftar atau masukkan nama baharu.','err');
+  const target=selected?(state.users||[]).find(x=>String(x.user_id)===selected):null;
+  if(selected&&(!target||!['ya','yes','true','1','aktif','active'].includes(String(target.active??'').trim().toLowerCase())))return toast('Rekod tidak tersedia','Muat semula senarai staf dahulu.','err');
+  const normal=v=>String(v||'').trim().replace(/\s+/g,' ').toLowerCase();
+  if(!selected&&(state.users||[]).some(x=>normal(x.name)===normal(name)))return toast('Staf sudah berdaftar','Pilih rekod staf sedia ada untuk mengelakkan akaun pendua.','err');
+  const display=target?.name||name,label=role==='SUPER_ADMIN'?'Super Admin':'Staf IT';
+  if(role==='SUPER_ADMIN'&&!confirm('Lantik '+display+' sebagai Super Admin? Akaun ini akan mempunyai kuasa mengurus akses pentadbir dan Push E-mel.'))return;
+  btn.disabled=true;btn.dataset.saving='1';
   try{
-    const user=await postApi('user.create',{
-      name,
-      role,
-      active:'Ya'
-    });
-
-    state.users.push(user);
-    $('#itOperatorName').value='';
-    renderItOperators();
-    saveAdminFastCache();
-    toast('Akses ditambah',`${name} telah ditambah sebagai Staf IT.`,'ok');
-  }catch(err){
-    handleError(err);
-  }
+    const result=selected?await postApi('user.update',{user_id:selected,role,active:'Ya'}):await postApi('user.create',{name,role,active:'Ya'});
+    if(selected){const row=(state.users||[]).find(x=>String(x.user_id)===selected);if(row)Object.assign(row,result||{}, {role,active:'Ya'});}
+    else if(result?.user_id&&!(state.users||[]).some(x=>String(x.user_id)===String(result.user_id)))state.users.push(result);
+    input.value='';select.value='';renderItOperators();renderStaffSettings();saveAdminFastCache();
+    toast('Akses berjaya dilantik',display+' kini '+label+'.','ok');
+  }catch(err){handleError(err)}finally{delete btn.dataset.saving;renderAdminAppointmentV102523()}
 }
 
 
 function renderItOperators(){
   const box=$('#itOperatorRows');
   if(!box) return;
+  renderAdminAppointmentV102523();
 
   const rows=(state.users||[])
     .filter(x=>['SUPER_ADMIN','STAFF_IT'].includes(String(x.role||'')))
@@ -3765,6 +3783,7 @@ function renderItOperators(){
   box.innerHTML=rows.length?rows.map(x=>`
     <tr>
       <td class="strong">${esc(x.name)}</td>
+      <td><span style="font-weight:800;color:${x.role==='SUPER_ADMIN'?'#554ca4':'#23617d'}">${x.role==='SUPER_ADMIN'?'Super Admin':'Staf IT'}</span></td>
       <td>${statusPill(String(x.active||'Ya').toLowerCase()==='ya'?'AKTIF':'TIDAK_AKTIF')}</td>
       <td>
         <div class="action-row">
@@ -3776,7 +3795,7 @@ function renderItOperators(){
         </div>
       </td>
     </tr>
-  `).join(''):'<tr><td colspan="3" class="empty">Belum ada akses staf IT.</td></tr>';
+  `).join(''):'<tr><td colspan="4" class="empty">Belum ada akses pentadbir.</td></tr>';
 }
 
 
@@ -3973,6 +3992,7 @@ async function loadStaffSettings(force=false){
 }
 
 function renderStaffSettings(){
+  renderItOperators();
   const rowsBox=$('#staffRows');
   if(!rowsBox) return;
 
@@ -8835,7 +8855,7 @@ window.PKPJ_ADMIN_SILENT_BACKGROUND_V10256={version:'10.25.6',background_status_
  const dialog=document.getElementById('pkpjPushEmailDialogV102522');
  const nav=document.getElementById('pkpjPushEmailNavV102522');
  let rows=[], picked=new Set(), quota=0, busy=false, loaded=false, locked=false, actorId='', summary={}, generation=0, lastFilter='';
- const canUse=()=>!!state?.operator?.user_id&&['SUPER_ADMIN','STAFF_IT'].includes(String(state.operator.role||''));
+ const canUse=()=>!!state?.operator?.user_id&&String(state.operator.role||'')==='SUPER_ADMIN';
  const sameActor=()=>canUse()&&String(state.operator.user_id)===actorId;
  const status=s=>{$e('peStatus').textContent=s;};
  const html=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -8863,7 +8883,7 @@ window.PKPJ_ADMIN_SILENT_BACKGROUND_V10256={version:'10.25.6',background_status_
    status('');draw();
  }
  function open(){
-   if(!canUse()){toast('Akses tidak dibenarkan','Sila log masuk sebagai Staf IT.','err');return;}
+   if(!canUse()){toast('Akses tidak dibenarkan','Hanya Super Admin boleh menghantar Push E-mel.','err');return;}
    reset();actorId=String(state.operator.user_id);
    document.getElementById('sidebar')?.classList.remove('open');
    const mobile=typeof matchMedia==='function'&&matchMedia('(max-width:760px), (max-height:540px) and (max-width:1100px)').matches;
@@ -8885,7 +8905,7 @@ window.PKPJ_ADMIN_SILENT_BACKGROUND_V10256={version:'10.25.6',background_status_
        if(own!==generation||!sameActor())return;
        const r=await jsonp('admin.push_email.list',{actor_user_id:actor,page:page,_t:Date.now()},{timeoutMs:15000,retries:0,silentProgress:true});
        if(own!==generation)return;
-       if(!r?.ok||!Array.isArray(r.items))throw new Error('Senarai staf tidak dapat disahkan. Pastikan backend V10.25.22 telah dideploy.');
+       if(!r?.ok||!Array.isArray(r.items))throw new Error('Senarai staf tidak dapat disahkan. Pastikan backend V10.25.23 telah dideploy.');
        summary=r;quota=Number(r.remaining_quota)||0;pages=Number(r.total_pages)||1;
        collected.push(...r.items);page++;
      }while(page<=pages);
