@@ -4566,7 +4566,7 @@ function premiumAssetIconV115(category){const c=String(category||'').toLowerCase
 function setApplyCategoryV115(category){state.applyCategoryTabV115=String(category||'');renderApplyCategories();}
 window.renderApplyCategories=function(){
  const grid=$('#loanCategoryGrid');if(!grid)return;
- const assets=(state.assets||[]).filter(a=>String(a.status||'TERSEDIA').toUpperCase()==='TERSEDIA'||!a.status);
+ const assets=(state.assets||[]).filter(a=>String(a.status||'TERSEDIA').trim().toUpperCase()==='TERSEDIA'||!a.status);
  const search=($('#applyAssetSearch')?.value||'').trim().toLowerCase();
  const counts=new Map();assets.forEach(a=>{const cat=String(a.category||'Lain-lain').trim()||'Lain-lain';counts.set(cat,(counts.get(cat)||0)+1)});
  const cats=[...counts.keys()].sort((a,b)=>a.localeCompare(b,'ms',{sensitivity:'base'}));
@@ -4609,7 +4609,7 @@ function ensureCategoryPopupV116(){
  if(document.getElementById('categoryPopupV116'))return;
  const el=document.createElement('div');el.id='categoryPopupV116';el.className='category-popup-v116';el.setAttribute('aria-hidden','true');el.innerHTML=`<div class="category-popup-card-v116" role="dialog" aria-modal="true" aria-labelledby="categoryPopupTitleV116"><div class="category-popup-head-v116"><div id="categoryPopupIconV116"></div><div class="category-popup-title-v116"><b id="categoryPopupTitleV116">Peralatan</b><small id="categoryPopupCountV116"></small></div><button type="button" class="category-bulk-btn-v117 hidden" id="categoryBulkBtnV117">Mohon Pukal</button><button type="button" class="category-popup-close-v116" aria-label="Tutup" onclick="closeCategoryPopupV116()">×</button></div><div class="category-popup-body-v116"><div class="category-popup-grid-v116" id="categoryPopupGridV116"></div></div></div>`;document.body.appendChild(el);el.addEventListener('click',e=>{if(e.target===el)closeCategoryPopupV116()});
 }
-function categoryAssetsV116(category){const assets=(state.assets||[]).filter(a=>String(a.status||'TERSEDIA').toUpperCase()==='TERSEDIA'||!a.status);if(!category)return assets;return assets.filter(a=>String(a.category||'Lain-lain').trim()===String(category).trim())}
+function categoryAssetsV116(category){const assets=(state.assets||[]).filter(a=>String(a.status||'TERSEDIA').trim().toUpperCase()==='TERSEDIA'||!a.status);if(!category)return assets;return assets.filter(a=>String(a.category||'Lain-lain').trim()===String(category).trim())}
 function openCategoryPopupV116(category){
  ensureCategoryPopupV116();const assets=categoryAssetsV116(category);const label=category||'Semua Peralatan';const popup=$('#categoryPopupV116');$('#categoryPopupIconV116').innerHTML=orbV116(category||'all');$('#categoryPopupTitleV116').textContent=label;$('#categoryPopupCountV116').textContent=`${assets.length} peralatan tersedia`;
  const grid=$('#categoryPopupGridV116');grid.innerHTML=assets.length?assets.map(asset=>{const model=[asset.brand,asset.model].filter(Boolean).join(' ')||'Model tidak dinyatakan';return `<button type="button" class="category-popup-asset-v116" onclick="chooseAssetFromPopupV116('${attr(asset.asset_id)}','${attr(normalizeLoanCategory(asset.category))}')"><div class="category-popup-photo-v116">${assetThumbHtml(asset,true)}</div><div class="category-popup-info-v116"><div class="cat-line">${esc(asset.category||'Peralatan ICT')}</div><h3>${esc(asset.asset_name||asset.asset_tag||asset.asset_id)}</h3><p>${esc(model)}</p><span>Pilih peralatan →</span></div></button>`}).join(''):'<div class="empty" style="grid-column:1/-1">Tiada peralatan tersedia dalam kategori ini.</div>';
@@ -4618,7 +4618,7 @@ function openCategoryPopupV116(category){
 function closeCategoryPopupV116(){const popup=$('#categoryPopupV116');if(!popup)return;popup.classList.remove('show');popup.setAttribute('aria-hidden','true');document.body.style.overflow='';}
 function chooseAssetFromPopupV116(assetId,key){closeCategoryPopupV116();setTimeout(()=>openLoanRequestModal(key,assetId),110)}
 window.renderApplyCategories=function(){
- const grid=$('#loanCategoryGrid');if(!grid)return;const assets=(state.assets||[]).filter(a=>String(a.status||'TERSEDIA').toUpperCase()==='TERSEDIA'||!a.status);const search=($('#applyAssetSearch')?.value||'').trim().toLowerCase();const filtered=search?assets.filter(a=>[a.asset_name,a.category,a.brand,a.model,a.asset_tag,a.location].join(' ').toLowerCase().includes(search)):assets;const counts=new Map();filtered.forEach(a=>{const cat=String(a.category||'Lain-lain').trim()||'Lain-lain';counts.set(cat,(counts.get(cat)||0)+1)});const cats=[...counts.keys()].sort((a,b)=>a.localeCompare(b,'ms',{sensitivity:'base'}));const totalEl=$('#applyAvailableCount');if(totalEl)totalEl.textContent=filtered.length;const items=[{name:'',label:'Semua',count:filtered.length},...cats.map(c=>({name:c,label:c,count:counts.get(c)}))];grid.innerHTML=`<div class="equipment-category-launchers-v116">${items.map(t=>{const [a,b]=paletteV116(t.name||'all');return `<button type="button" class="equipment-category-launcher-v116" style="--cat-a:${a};--cat-b:${b}" onclick="openCategoryPopupV116(decodeURIComponent('${encodeURIComponent(t.name)}'))">${orbV116(t.name||'all')}<b>${esc(t.label)}</b><small>${t.count} tersedia</small></button>`}).join('')}</div>`;
+ const grid=$('#loanCategoryGrid');if(!grid)return;const assets=(state.assets||[]).filter(a=>String(a.status||'TERSEDIA').trim().toUpperCase()==='TERSEDIA'||!a.status);const search=($('#applyAssetSearch')?.value||'').trim().toLowerCase();const filtered=search?assets.filter(a=>[a.asset_name,a.category,a.brand,a.model,a.asset_tag,a.location].join(' ').toLowerCase().includes(search)):assets;const counts=new Map();filtered.forEach(a=>{const cat=String(a.category||'Lain-lain').trim()||'Lain-lain';counts.set(cat,(counts.get(cat)||0)+1)});const cats=[...counts.keys()].sort((a,b)=>a.localeCompare(b,'ms',{sensitivity:'base'}));const totalEl=$('#applyAvailableCount');if(totalEl)totalEl.textContent=filtered.length;const items=[{name:'',label:'Semua',count:filtered.length},...cats.map(c=>({name:c,label:c,count:counts.get(c)}))];grid.innerHTML=`<div class="equipment-category-launchers-v116">${items.map(t=>{const [a,b]=paletteV116(t.name||'all');return `<button type="button" class="equipment-category-launcher-v116" style="--cat-a:${a};--cat-b:${b}" onclick="openCategoryPopupV116(decodeURIComponent('${encodeURIComponent(t.name)}'))">${orbV116(t.name||'all')}<b>${esc(t.label)}</b><small>${t.count} tersedia</small></button>`}).join('')}</div>`;
 }
 document.addEventListener('DOMContentLoaded',()=>{
  ensureCategoryPopupV116();document.querySelectorAll('.nav-btn[data-view]').forEach(btn=>{const ico=btn.querySelector('.nav-ico');if(ico)ico.innerHTML=navIconV116(btn.dataset.view)});document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#categoryPopupV116')?.classList.contains('show'))closeCategoryPopupV116()});
@@ -4678,8 +4678,8 @@ if(typeof premiumAssetArtBaseV118==='function'){
  window.premiumAssetArtV116=function(category){const fallback=premiumAssetArtBaseV118(category),src=PORTAL_ICON_FILES_V118[portalIconKeyV118(category)]||PORTAL_ICON_FILES_V118.other;return `<span class="category-custom-art-v118"><img src="${src}" alt="" loading="lazy" decoding="async" onload="this.nextElementSibling.style.display='none'" onerror="this.style.display='none'"><span class="fallback-v118">${fallback}</span></span>`};
 }
 /* Kategori maya: membolehkan Extension sentiasa dipaparkan dan mengumpulkan nama kategori yang hampir sama. */
-window.categoryAssetsV116=function(category){const assets=(state.assets||[]).filter(a=>String(a.status||'TERSEDIA').toUpperCase()==='TERSEDIA'||!a.status),key=portalIconKeyV118(category);if(!category)return assets;return assets.filter(a=>{const ak=portalIconKeyV118(a.category||'');if(['laptop','wifi','extension','accessory'].includes(key))return ak===key;return String(a.category||'Lain-lain').trim()===String(category).trim()})};
-window.renderApplyCategories=function(){const grid=$('#loanCategoryGrid');if(!grid)return;const assets=(state.assets||[]).filter(a=>String(a.status||'TERSEDIA').toUpperCase()==='TERSEDIA'||!a.status);const search=($('#applyAssetSearch')?.value||'').trim().toLowerCase();const searched=search?assets.filter(a=>[a.asset_name,a.category,a.brand,a.model,a.asset_tag,a.location].join(' ').toLowerCase().includes(search)):assets;const fixed=[['Accessory','accessory'],['Laptop','laptop'],['WiFi/MiFi','wifi'],['Extension','extension']];const used=new Set(fixed.map(x=>x[1]));const dynamic=[...new Set(searched.map(a=>String(a.category||'Lain-lain').trim()||'Lain-lain'))].filter(c=>!used.has(portalIconKeyV118(c))).sort((a,b)=>a.localeCompare(b,'ms',{sensitivity:'base'}));const items=[{name:'',label:'Semua',count:searched.length},...fixed.map(([label,key])=>({name:label,label,count:searched.filter(a=>portalIconKeyV118(a.category)===key).length})),...dynamic.map(c=>({name:c,label:c,count:searched.filter(a=>String(a.category||'Lain-lain').trim()===c).length}))];const totalEl=$('#applyAvailableCount');if(totalEl)totalEl.textContent=searched.length;grid.innerHTML=`<div class="equipment-category-launchers-v116">${items.map(t=>{const [a,b]=paletteV116(t.name||'all');return `<button type="button" class="equipment-category-launcher-v116" style="--cat-a:${a};--cat-b:${b}" onclick="openCategoryPopupV116(decodeURIComponent('${encodeURIComponent(t.name)}'))">${orbV116(t.name||'all')}<b>${esc(t.label)}</b><small>${t.count} tersedia</small></button>`}).join('')}</div>`};
+window.categoryAssetsV116=function(category){const assets=(state.assets||[]).filter(a=>String(a.status||'TERSEDIA').trim().toUpperCase()==='TERSEDIA'||!a.status),key=portalIconKeyV118(category);if(!category)return assets;return assets.filter(a=>{const ak=portalIconKeyV118(a.category||'');if(['laptop','wifi','extension','accessory'].includes(key))return ak===key;return String(a.category||'Lain-lain').trim()===String(category).trim()})};
+window.renderApplyCategories=function(){const grid=$('#loanCategoryGrid');if(!grid)return;const assets=(state.assets||[]).filter(a=>String(a.status||'TERSEDIA').trim().toUpperCase()==='TERSEDIA'||!a.status);const search=($('#applyAssetSearch')?.value||'').trim().toLowerCase();const searched=search?assets.filter(a=>[a.asset_name,a.category,a.brand,a.model,a.asset_tag,a.location].join(' ').toLowerCase().includes(search)):assets;const fixed=[['Accessory','accessory'],['Laptop','laptop'],['WiFi/MiFi','wifi'],['Extension','extension']];const used=new Set(fixed.map(x=>x[1]));const dynamic=[...new Set(searched.map(a=>String(a.category||'Lain-lain').trim()||'Lain-lain'))].filter(c=>!used.has(portalIconKeyV118(c))).sort((a,b)=>a.localeCompare(b,'ms',{sensitivity:'base'}));const items=[{name:'',label:'Semua',count:searched.length},...fixed.map(([label,key])=>({name:label,label,count:searched.filter(a=>portalIconKeyV118(a.category)===key).length})),...dynamic.map(c=>({name:c,label:c,count:searched.filter(a=>String(a.category||'Lain-lain').trim()===c).length}))];const totalEl=$('#applyAvailableCount');if(totalEl)totalEl.textContent=searched.length;grid.innerHTML=`<div class="equipment-category-launchers-v116">${items.map(t=>{const [a,b]=paletteV116(t.name||'all');return `<button type="button" class="equipment-category-launcher-v116" style="--cat-a:${a};--cat-b:${b}" onclick="openCategoryPopupV116(decodeURIComponent('${encodeURIComponent(t.name)}'))">${orbV116(t.name||'all')}<b>${esc(t.label)}</b><small>${t.count} tersedia</small></button>`}).join('')}</div>`};
 </script>
 
 
@@ -4809,7 +4809,7 @@ document.addEventListener('DOMContentLoaded',()=>{startApplicantLiveV119()},{onc
 /* Same data flow as V11.9; only visual markup/count emphasis is changed. Extension remains forced-visible. */
 window.renderApplyCategories=function(){
  const grid=$('#loanCategoryGrid');if(!grid)return;
- const assets=(state.assets||[]).filter(a=>String(a.status||'TERSEDIA').toUpperCase()==='TERSEDIA'||!a.status);
+ const assets=(state.assets||[]).filter(a=>String(a.status||'TERSEDIA').trim().toUpperCase()==='TERSEDIA'||!a.status);
  const search=($('#applyAssetSearch')?.value||'').trim().toLowerCase();
  const searched=search?assets.filter(a=>[a.asset_name,a.category,a.brand,a.model,a.asset_tag,a.location].join(' ').toLowerCase().includes(search)):assets;
  const fixed=[['Accessory','accessory'],['Laptop','laptop'],['WiFi/MiFi','wifi'],['Extension','extension']];
@@ -5026,7 +5026,7 @@ document.addEventListener('DOMContentLoaded',()=>{
  const cube='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 4.5 7.2v9.6L12 21l7.5-4.2V7.2L12 3Z"/><path d="m4.8 7.4 7.2 4.1 7.2-4.1M12 11.5V21"/></svg>';
  window.renderApplyCategories=function(){
   const grid=$('#loanCategoryGrid');if(!grid)return;
-  const assets=(state.assets||[]).filter(a=>String(a.status||'TERSEDIA').toUpperCase()==='TERSEDIA'||!a.status);
+  const assets=(state.assets||[]).filter(a=>String(a.status||'TERSEDIA').trim().toUpperCase()==='TERSEDIA'||!a.status);
   const search=($('#applyAssetSearch')?.value||'').trim().toLowerCase();
   const searched=search?assets.filter(a=>[a.asset_name,a.category,a.brand,a.model,a.asset_tag,a.location].join(' ').toLowerCase().includes(search)):assets;
   const fixed=[['Laptop','laptop'],['WiFi/MiFi','wifi'],['Extension','extension'],['Accessory','accessory']];
@@ -5205,7 +5205,7 @@ document.addEventListener('DOMContentLoaded',()=>{
   const baseSyncV1113=window.syncLoanModalSelection;
 
   function availableAllV1113(){
-    return (state.assets||[]).filter(a=>String(a.status||'TERSEDIA').toUpperCase()==='TERSEDIA'||!a.status);
+    return (state.assets||[]).filter(a=>String(a.status||'TERSEDIA').trim().toUpperCase()==='TERSEDIA'||!a.status);
   }
 
   function renderMixedAssetsV1113(assets){
@@ -7038,11 +7038,14 @@ document.addEventListener('DOMContentLoaded',()=>{
 (function(){
   'use strict';
   const VERSION='10.23.1';
-  const CACHE_KEY='pkpj_applicant_inventory_firstpaint_v10231';
+  const CACHE_KEY='pkpj_applicant_inventory_firstpaint_v102523';
   const CACHE_MAX_AGE=300000; // 5 minit untuk first paint pantas; revision live akan menyegar bila berubah.
   let inflight=null;
   let latest=null;
   let latestAt=0;
+  let confirmed=false;
+  let snapshotTime=0;
+  let lastAttempt=0;
   let loading=false;
 
   function now(){return Date.now()}
@@ -7070,7 +7073,11 @@ document.addEventListener('DOMContentLoaded',()=>{
 
   function applyItems(items,meta={}){
     if(!Array.isArray(items))return [];
-    latest=items.slice();latestAt=now();
+    const incomingTime=Date.parse(meta.server_time||'')||0;
+    // A delayed cache response must not erase a more recent authoritative bootstrap.
+    if(confirmed&&snapshotTime&&incomingTime&&incomingTime<snapshotTime)return state.assets||[];
+    snapshotTime=incomingTime;
+    latest=items.slice();latestAt=now();confirmed=true;
     state.assets=latest.slice();
     state.kpi=state.kpi||{};
     state.kpi.available_assets=latest.length;
@@ -7095,12 +7102,12 @@ document.addEventListener('DOMContentLoaded',()=>{
 
   async function refreshInventoryFast(force=false){
     if(inflight)return inflight;
-    loading=true;showLoadingHint();
+    loading=true;lastAttempt=now();showLoadingHint();
     inflight=(async()=>{
       try{
-        const res=await jsonp('applicant.inventory_fast',{fresh:force?'1':'',_ifp:VERSION},{timeoutMs:4500,retries:0,silentProgress:true});
-        const items=Array.isArray(res?.items)?res.items:[];
-        return applyItems(items,res||{});
+        const res=await jsonp('applicant.inventory_fast',{fresh:force?'1':'',_ifp:'10.25.23'},{timeoutMs:12000,retries:0,silentProgress:true});
+        if (!Array.isArray(res?.items)) return Array.isArray(state.assets)?state.assets:[];
+        return applyItems(res.items,res);
       }catch(err){
         // Prefetch sengaja senyap. Full bootstrap masih akan cuba di belakang.
         return Array.isArray(state.assets)?state.assets:[];
@@ -7126,9 +7133,13 @@ document.addEventListener('DOMContentLoaded',()=>{
   if(typeof applyBase==='function'){
     window.applyBootstrap=applyBootstrap=function(data){
       const result=applyBase(data);
-      if(latest&&now()-latestAt<15000){
+      const bootTime=Date.parse(data?.server_time||'')||0;
+      // A newer server bootstrap is authoritative; a stale/local bootstrap never erases confirmed inventory.
+      if(confirmed&&latest&&now()-latestAt<15000 && (!Array.isArray(data?.available_assets) || !bootTime || (snapshotTime && bootTime<snapshotTime))){
         state.assets=latest.slice();state.kpi=state.kpi||{};state.kpi.available_assets=latest.length;repaint();
-        try{savePortalCache({profile:state.profile,kpi:state.kpi,available_assets:state.assets,loans:state.loans,public_settings:state.publicSettings})}catch(e){}
+        try{savePortalCache({profile:state.profile,kpi:state.kpi,available_assets:state.assets,loans:state.loans,public_settings:state.publicSettings,server_time:snapshotTime?new Date(snapshotTime).toISOString():data?.server_time})}catch(e){}
+      }else if(Array.isArray(data?.available_assets)&&bootTime&&(!snapshotTime||bootTime>=snapshotTime)){
+        latest=state.assets.slice();snapshotTime=bootTime;latestAt=now();confirmed=true;
       }
       return result;
     };
@@ -7158,7 +7169,7 @@ document.addEventListener('DOMContentLoaded',()=>{
     window.postApi=postApi=async function(action,data={},options={}){
       const result=await postBase(action,data,options);
       if(['applicant.loan.create','applicant.loan.cancel'].includes(String(action))){
-        clearCache();latest=null;latestAt=0;
+        clearCache();latest=null;latestAt=0;confirmed=false;snapshotTime=0;
         setTimeout(()=>refreshInventoryFast(true).catch(()=>{}),80);
       }
       return result;
@@ -7171,9 +7182,20 @@ document.addEventListener('DOMContentLoaded',()=>{
     setTimeout(()=>refreshInventoryFast(false).catch(()=>{}),80);
   },{once:true});
 
+  const baseView=window.showView;
+  if(typeof baseView==='function'){
+    window.showView=showView=function(name){
+      const result=baseView.apply(this,arguments);
+      if((name==='apply'||name==='assets')&&state.profile&&!state.assets?.length&&!inflight&&
+          now()-lastAttempt>=15000&&(!confirmed||now()-latestAt>=60000)){
+        refreshInventoryFast(true).catch(()=>{});
+      }
+      return result;
+    };
+  }
   window.PKPJ_INVENTORY_FIRSTPAINT_V10231={
-    version:VERSION,refresh:refreshInventoryFast,clear:clearCache,
-    status:()=>({loading,items:Array.isArray(state?.assets)?state.assets.length:0,latestAt})
+    version:'10.25.23',refresh:refreshInventoryFast,clear:clearCache,
+    status:()=>({loading,confirmed,items:Array.isArray(state?.assets)?state.assets.length:0,latestAt})
   };
 })();
 </script>
@@ -7531,7 +7553,7 @@ document.addEventListener('DOMContentLoaded',()=>{
   function isPrinter(category){return portalIconKeyV118(category)==='printer'}
   function allAvailable(){
     return (state.assets||[]).filter(a=>{
-      const status=String(a?.status||'TERSEDIA').toUpperCase();
+      const status=String(a?.status||'TERSEDIA').trim().toUpperCase();
       if(status!=='TERSEDIA'&&status!=='')return false;
       return enabled()||!isPrinter(a?.category);
     });
@@ -8174,6 +8196,51 @@ document.addEventListener('DOMContentLoaded',()=>{
 }
 @media(max-width:360px){#view-home .hero-copy{padding:16px 12px!important}#view-home .pkpj-apply-link-v102519{font-size:13px!important;padding:11px 10px!important;gap:8px}}
 </style>
+
+<style id="pkpj-indigo-platinum-v102523">
+/* Indigo Platinum — CSS only, mobile drawer geometry preserved. */
+#sidebar.sidebar{background:linear-gradient(165deg,#233b68 0%,#36457f 48%,#554ca4 100%)!important;color:#f7f7ff;box-shadow:8px 0 24px rgba(29,34,79,.19)!important}
+#sidebar .brand{border-bottom:1px solid rgba(222,221,255,.25)!important}
+#sidebar .profile{background:linear-gradient(145deg,rgba(230,230,255,.20),rgba(168,160,232,.09))!important;border:1px solid rgba(226,225,255,.27)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.16),0 4px 9px rgba(24,29,68,.20)!important}
+#sidebar .profile-name,#sidebar .brand strong{color:#fff!important}
+#sidebar .profile-meta,#sidebar .brand span{color:#e1dff7!important;opacity:1!important}
+#sidebar .nav-btn{min-height:44px;background:linear-gradient(145deg,rgba(242,241,255,.15),rgba(139,132,217,.09))!important;border:1px solid rgba(218,216,255,.22)!important;color:#f6f5ff!important;box-shadow:0 3px 7px rgba(21,22,58,.24),inset 0 1px 0 rgba(255,255,255,.12)!important;filter:none!important}
+#sidebar .nav-btn:hover{background:linear-gradient(145deg,#6065a4,#6862ad)!important;transform:translateY(-1px)!important}
+#sidebar .nav-btn.active{background:linear-gradient(145deg,#ffffff,#e3e4f2)!important;color:#2c3a72!important;border-color:#f8f7ff!important;box-shadow:0 5px 12px rgba(18,24,64,.29),inset 0 1px 0 white!important;font-weight:850!important}
+#sidebar .nav-btn:active{transform:translateY(1px)!important;box-shadow:inset 0 2px 5px rgba(24,26,72,.18)!important}
+#sidebar .nav-btn:focus-visible,#sidebar .logout:focus-visible{outline:2px solid #d4c7ff!important;outline-offset:2px}
+#sidebar .nav-btn .nav-ico{border-color:rgba(255,255,255,.32)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.22),0 2px 4px rgba(26,26,66,.16)!important}
+#sidebar .nav-btn[data-view="home"] .nav-ico{background:linear-gradient(145deg,#647bd1,#9cacf0)!important}
+#sidebar .nav-btn[data-view="apply"] .nav-ico{background:linear-gradient(145deg,#288a86,#63bfae)!important}
+#sidebar .nav-btn[data-view="myloans"] .nav-ico{background:linear-gradient(145deg,#7971bc,#b6a8f1)!important}
+#sidebar .logout{background:rgba(242,240,255,.12)!important;color:white!important;border-color:rgba(236,232,255,.30)!important;box-shadow:none!important;min-height:42px}
+@media(max-width:760px){#sidebar .nav-btn{min-height:46px!important}#sidebar .logout{min-height:44px!important}}
+@media(prefers-reduced-motion:reduce){#sidebar .nav-btn,#sidebar .logout{transition:none!important;transform:none!important}}
+#pkpjInventoryRetryV102523{margin:10px 0;display:flex;flex-wrap:wrap;align-items:center;gap:8px;color:#425477;font-size:12px}
+#pkpjInventoryRetryV102523 button{padding:8px 12px;min-height:40px;border:1px solid #a6abd2;border-radius:10px;background:#f0f0fb;color:#34447b;font-weight:750;box-shadow:none}
+</style>
+<script id="pkpj-applicant-inventory-recovery-v102523">
+(function(){
+  const base=window.renderApplyCategories;
+  if(typeof base!=='function')return;
+  const update=function(){
+    const grid=document.getElementById('loanCategoryGrid');if(!grid)return;
+    let box=document.getElementById('pkpjInventoryRetryV102523');
+    if(state.assets?.length){if(box)box.remove();return}
+    if(!box){
+      box=document.createElement('div');box.id='pkpjInventoryRetryV102523';
+      const label=document.createElement('span');label.textContent='Jika peralatan tersedia belum dipaparkan, cuba muat semula inventori.';
+      const btn=document.createElement('button');btn.type='button';btn.textContent='Muat Semula Inventori';
+      btn.onclick=async()=>{if(btn.disabled)return;btn.disabled=true;btn.textContent='Menyemak…';try{
+        await window.PKPJ_INVENTORY_FIRSTPAINT_V10231.refresh(true);
+        if(!state.assets?.length&&box.isConnected){label.textContent='Tiada aset tersedia diterima. Jika aset masih kosong, hubungi Unit IT atau cuba semula.';}
+      }finally{btn.disabled=false;btn.textContent='Muat Semula Inventori'}};
+      box.append(label,btn);grid.before(box);
+    }
+  };
+  window.renderApplyCategories=renderApplyCategories=function(){const r=base.apply(this,arguments);update();return r};
+})();
+</script>
 
 </body>
 </html>
